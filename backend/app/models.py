@@ -65,7 +65,7 @@ FileKind = Literal[
 
 
 class SourceFile(Base):
-    """A JS/TS source file of a React container, classified for the Imports view (SPEC §9.4)."""
+    """A Python, TS or JS source file, classified for the Imports view (SPEC §9.4)."""
 
     id: str
     path: str
@@ -87,7 +87,9 @@ class Model(Base):
     containers: list[Container] = Field(default_factory=list)
     externals: list[External] = Field(default_factory=list)
     relations: list[Relation] = Field(default_factory=list)
-    files: list[SourceFile] = Field(default_factory=list)  # React containers only; else empty
+    files: list[SourceFile] = Field(
+        default_factory=list
+    )  # Python/TS/JS files that have a component; else empty
     file_imports: list[FileImport] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
 

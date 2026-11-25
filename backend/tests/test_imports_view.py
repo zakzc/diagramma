@@ -81,14 +81,14 @@ def test_is_deterministic(tmp_path):
     assert render_imports(m, META) == render_imports(m, META)
 
 
-def test_non_react_repo_is_not_available(tmp_path):
-    m = model_of(tmp_path, {"package.json": '{"name":"x"}', "src/a.ts": "export const a = 1\n"})
+def test_repo_without_supported_files_is_not_available(tmp_path):
+    m = model_of(tmp_path, {"go.mod": "module x\n", "main.go": "package main\n"})
     with pytest.raises(AppError) as e:
         analyze_imports(m)
     assert e.value.code == "IMPORTS_UNAVAILABLE"
 
 
-def test_backend_container_next_to_a_react_one_is_left_out(tmp_path):
+def test_backend_container_next_to_a_react_one_is_included(tmp_path):
     files = {
         "web/package.json": '{"name":"web","dependencies":{"react":"18"}}',
         "web/src/App.tsx": "import { f } from './f'\nexport default () => <div/>\n",
@@ -98,7 +98,7 @@ def test_backend_container_next_to_a_react_one_is_left_out(tmp_path):
         "api/src/h.ts": "export const h = 1\n",
     }
     m, k = kinds(tmp_path, files)
-    assert set(k) == {"web/src/App.tsx", "web/src/f.ts"}
+    assert set(k) == {"web/src/App.tsx", "web/src/f.ts", "api/src/server.ts", "api/src/h.ts"}
 
 
 def test_a_file_imported_by_much_of_the_app_is_drawn_once_with_a_count(tmp_path):

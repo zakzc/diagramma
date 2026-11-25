@@ -4,7 +4,7 @@
 **Purpose:** A locally run web app. You paste a GitHub repo URL **or give the path of a folder on your machine**, the backend analyses the repo, and the frontend shows a C4-style **Component diagram** of the *entire application* as a Mermaid graph. Past diagrams are kept in a history list so you can reopen them.
 
 ### Changes from v0.12
-- **Specified: Imports view for more than React (M12, §9.6, not built). Built: UI refresh (M13, §9.7).** The file graph already exists for every Python, TypeScript and JavaScript file; only the React filter hides it. Java, Kotlin, C and C++ have no parser yet and stay roadmap item 2. The UI refresh defines one small set of button/control styles and replaces the loose radios, tiny squares and grey chips. Open questions are numbered in each section.
+- **Built: Imports view for Python, TypeScript and JavaScript, not only React (M12, §9.6); UI refresh (M13, §9.7).** The file graph already exists for every Python, TypeScript and JavaScript file; only the React filter hides it. Java, Kotlin, C and C++ have no parser yet and stay roadmap item 2. The UI refresh defines one small set of button/control styles and replaces the loose radios, tiny squares and grey chips. Open questions are numbered in each section.
 
 ### Changes from v0.11
 - **New: details panel (M11, §9.5).** Click a box in any tab (Flowchart, C4, Dependencies, Imports) to open a panel with what the model knows about it: kind and role, technology, paths, lines and files, evidence, what it contains, and **exactly what it uses and who uses it** (so a hub's hidden incoming edges are listed). Names in the lists are clickable. Backed by `GET /api/diagrams/{id}/nodes/{nodeId}?depth=` (§5.2). No model or schema change, so no tool version bump. Promotes roadmap item 1 into the build (the layer and upward-edge listing is left in the roadmap).
@@ -478,7 +478,7 @@ The flowchart (§9.2) is a **structural map**: groups, folders, who is next to w
 
 ---
 
-### 9.6 Imports beyond React — M12, specified (not built)
+### 9.6 Imports beyond React — M12, built
 
 **Today.** Only containers that use React get `files` / `file_imports` (`analysis/files.py`), and the tab says "React". The import graph itself (`graph.py`, tree-sitter) is already built for every Python, TypeScript and JavaScript file, so the same view can be drawn for them with **no new parsing**.
 
@@ -494,6 +494,8 @@ The flowchart (§9.2) is a **structural map**: groups, folders, who is next to w
 | Util / lib | everything else | everything else |
 
 The tab is named **Imports** (no "React"); `IMPORTS_UNAVAILABLE` now means "no analysable files". Tool version 0.6.0 (the stored model gains files for non-React containers); older records answer `IMPORTS_UNAVAILABLE` as before and the user resubmits. No schema change (files live in the model JSON).
+
+**Built as specified** with the defaults for questions 1-4. Two details found while building: a file's role is judged from its path *relative to its container* (the container's own folder name, e.g. `api/`, no longer makes every file an API file), and Python packages drawn or counted exclude the standard library and the repo's own modules. A file is drawn only if it has a component, so containers above 300 source files (§8) still have no Imports view.
 
 **Not covered.** Java, Kotlin, C, C++, Go, C#, Rust, Ruby and PHP files are scanned but not parsed (the repo in the History list, FrostWire, is Java: its Imports tab would stay empty). Each needs an import extractor and a resolver (Java: `import a.b.C` to a file; C/C++: `#include`), so it belongs to roadmap item 2 and gets its own milestone.
 
@@ -573,7 +575,7 @@ diagramma/
 - **M6 Editor split view:** (can be built right after M1, since it only needs text) resizable 1/3 : 2/3 split, fold states, live preview with error bar, save/reset of edits.
 - **M7 Deeper components and a clearer view** (built): components as a tree with a Depth control, depth roll-up of relations, grouped edges and hubs in the flowchart, per-view edits, schema v2.
 - **M9 Imports view** (built, §9.4): React file model (`files`, `file_imports`) and file-kind classifier; the `imports` format; the Imports tab with a colour legend.
-- **M12 Imports beyond React** (specified, §9.6, not built) and **M13 UI refresh** (built, §9.7).
+- **M12 Imports beyond React** (built, §9.6) and **M13 UI refresh** (built, §9.7).
 - **M11 Details panel** (built, §9.5): click a box to see its details, uses and used-by; `GET /api/diagrams/{id}/nodes/{nodeId}`.
 - **M10 Local folder input** (built, §5.6): `path` in `POST /api/diagrams`, open-local-folder fetch step, content fingerprint as identity, `.gitignore`, `source` field (schema v4, tool 0.5.0), folder browser endpoint and UI, form mode switch, `INVALID_PATH` / `PATH_NOT_FOUND`.
 - **M8 Dependency graph view** (built in a simpler form, §9.3): relation provenance; layering with cycle breaking, transitive reduction and long-edge handling; the `layers` format in the views and edits endpoints; the Dependencies tab with its summary strip.

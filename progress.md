@@ -134,10 +134,14 @@ Roadmap item 1, promoted after M10. **Built.**
 - [-] Layer number / upward edges per box, selection highlight: deferred (SPEC §9.5 open questions 1-2)
 
 ## M12 — Imports beyond React (SPEC §9.6)
-**Specified, not built.** Waiting for answers to open questions 1-4.
+**Built** with the spec defaults (open questions 1-4 not answered).
 - [x] Spec: §9.6, milestone line, roadmap item 2 note
-- [ ] `files.py`: build the file model for every Python/TS/JS container, language-neutral kinds
-- [ ] Imports tab and error text without "React"; tool version 0.6.0
+- [x] `files.py`: file model for every Python/TS/JS file that has a component (no React filter); Python evidence (text, third-party packages without stdlib and own modules)
+- [x] `filekind.py`: Python rules (entry, API routes/views, DB packages, types, config, API clients), Express-style routes and `.listen(` for JS; roles judged relative to the container folder (`Evidence.base`)
+- [x] Error text and `other packages` wording without "React"/"npm"; tab hint updated; tool version 0.6.0 (`uv.lock` refreshed); no schema change
+- [x] Existing tests updated (non-React repo now available; backend container now included; golden header); 223 backend + 84 frontend tests pass, ruff and tsc clean; no test files added
+- [x] Checked on a mixed Python API + React app and on this repo analysed as a local folder (55 files, 117 imports)
+- [-] Java/Kotlin/C/C++: still unparsed (roadmap item 2); containers over 300 source files still have no file boxes
 
 ## M13 — UI refresh (SPEC §9.7)
 **Built** with the spec defaults (open questions 1-5 not answered).

@@ -21,8 +21,11 @@ STATE_PACKAGES = {
 
 _ENTRY = re.compile(
     r"\b(createRoot|hydrateRoot)\s*\(|ReactDOM\.(render|hydrate)\s*\(|registerRootComponent\s*\("
-    r"|AppRegistry\.registerComponent\s*\("
+    r"|AppRegistry\.registerComponent\s*\(|\b(app|server)\.listen\s*\("
 )
+_PY_ENTRY = re.compile(r"""if\s+__name__\s*==\s*['"]__main__['"]""")
+_PY_ROUTE = re.compile(r"^@\w+(\.\w+)*\.(get|post|put|delete|patch|route|websocket)\(", re.M)
+_JS_ROUTE = re.compile(r"\b(app|router)\.(get|post|put|delete|patch)\s*\(\s*['\"`/]")
 _HOOK_EXPORT = re.compile(
     r"\bexport\s+(?:default\s+)?(?:async\s+)?(?:function\*?\s+|const\s+|let\s+|var\s+)?use[A-Z0-9_]"
     r"|\bexport\s*\{[^}]*\buse[A-Z0-9_]"
@@ -36,6 +39,13 @@ _NEXT_PAGE = re.compile(r"(^|/)app/(.+/)?(page|layout|template|loading|error|not
 _API_NAME = re.compile(r"(api|service|services|client|queries|mutations)$", re.I)
 _CONFIG_NAME = re.compile(r"(^|[._-])(config|constants|settings|env)$", re.I)
 
+PY_API_PACKAGES = {"requests", "httpx", "aiohttp", "urllib3", "grpc", "websockets"}
+PY_DB_PACKAGES = {
+    "sqlite3", "sqlalchemy", "psycopg", "psycopg2", "asyncpg", "pymongo", "motor", "redis",
+    "peewee", "tortoise", "mysql", "pymysql", "sqlmodel", "databases",
+}  # fmt: skip
+PY_API_FILES = {"urls", "views", "routes", "routers", "endpoints", "handlers"}
+PY_TYPES_FILES = {"schemas", "schema", "types", "models", "entities", "dto", "dtos"}
 PAGE_DIRS = {"pages", "routes", "screens", "views"}
 API_DIRS = {
     "api", "apis", "services", "service", "clients", "client", "requests", "http", "graphql",
@@ -54,6 +64,7 @@ class Evidence:
     packages: set[str]  # bare npm package names imported
     db_external: bool = False  # imports a catalogue database
     service_external: bool = False  # imports a catalogue third-party service or queue
+    base: str = "."  # the container's folder: its own name says nothing about a file's role
 
 
 def display_name(path: str) -> str:
@@ -64,10 +75,29 @@ def display_name(path: str) -> str:
     return base
 
 
+def _classify_py(e: Evidence, dirs: set[str], low: str) -> FileKind:
+    if low in {"__main__", "manage"} or _PY_ENTRY.search(e.text):
+        return "entry"
+    if _PY_ROUTE.search(e.text) or low in PY_API_FILES or dirs & (PY_API_FILES | {"api"}):
+        return "api"
+    if e.db_external or e.packages & PY_DB_PACKAGES or dirs & DB_DIRS:
+        return "db"
+    if low in PY_TYPES_FILES or dirs & (TYPES_DIRS | {"schemas"}):
+        return "types"
+    if _CONFIG_NAME.search(low) or low in {"settings", "conf"} or dirs & CONFIG_DIRS:
+        return "config"
+    if e.packages & PY_API_PACKAGES or e.service_external:
+        return "api"
+    return "util"
+
+
 def classify(e: Evidence) -> FileKind:
-    dirs = {d.lower() for d in posixpath.dirname(e.path).split("/") if d}
+    rel = e.path if e.base == "." else posixpath.relpath(e.path, e.base)
+    dirs = {d.lower() for d in posixpath.dirname(rel).split("/") if d}
     base = posixpath.splitext(posixpath.basename(e.path))[0]
     low = base.lower()
+    if e.path.endswith(".py"):
+        return _classify_py(e, dirs, low)
 
     if _ENTRY.search(e.text):
         return "entry"
@@ -90,7 +120,8 @@ def classify(e: Evidence) -> FileKind:
     if e.db_external or dirs & DB_DIRS:
         return "db"
     if (
-        e.packages & API_PACKAGES
+        _JS_ROUTE.search(e.text)
+        or e.packages & API_PACKAGES
         or e.service_external
         or _NETWORK.search(e.text)
         or dirs & API_DIRS

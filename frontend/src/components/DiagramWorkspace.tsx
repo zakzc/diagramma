@@ -164,7 +164,7 @@ function Editor({ d }: { d: DiagramRecord }) {
                   {tab(
                     "imports",
                     "Imports",
-                    "React apps: every file with what it imports, coloured by kind (component, hook, API, database, ...)",
+                    "Every Python, TypeScript and JavaScript file with what it imports, coloured by kind (component, hook, API, database, ...)",
                   )}
                 </div>
               ),
