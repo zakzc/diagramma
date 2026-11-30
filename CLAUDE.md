@@ -33,6 +33,8 @@ uv run pytest tests/test_layering.py::test_name -q   # a single test
 uv run ruff check . && uv run ruff format .          # line length 100
 ```
 
+macOS app and DMG (repo root; see SPEC §5.7): `./build-macos.sh [--install]` → `build/macos/`. Entry point `backend/app/desktop.py`, PyInstaller spec in `backend/packaging/`.
+
 Frontend (`frontend/`):
 ```bash
 npm ci

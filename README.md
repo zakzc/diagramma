@@ -81,6 +81,10 @@ Then paste a GitHub URL, or choose **Local folder**, and press **Generate**. Opt
 | `CLONE_FAILED` / `AUTH_REQUIRED` for a GitHub repo | `git` is missing, offline, or the repo is private: set `GITHUB_TOKEN`. |
 | `Permission denied: ./run.sh` | `chmod +x run.sh`. |
 
+### Desktop app (macOS)
+
+`./build-macos.sh --install` builds `Diagramma.app`, copies it into `/Applications` and writes `build/macos/Diagramma-<version>-<arch>.dmg`; without `--install` it only builds. It opens the same app in its own window and stores history in the same place as `run.sh`. To use it on another Mac, open the DMG and drag the app onto Applications. The app is not notarized, so the first time: right-click it, choose Open, then Open (or run `xattr -dr com.apple.quarantine /Applications/Diagramma.app`). The DMG matches the CPU of the Mac that built it, and `git` is still needed there for GitHub repos. See SPEC §5.7.
+
 ## Scope
 
 **In (MVP):** whole-app C4 Component diagram (containers → components → externals/data stores), TS/JS and Python analysis, C4 and flowchart output, editable code pane with live preview, SQLite history, copy `.mmd`.

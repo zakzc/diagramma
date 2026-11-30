@@ -1,7 +1,10 @@
 # Diagramma — Specification
 
-**Version:** 0.13
+**Version:** 0.14
 **Purpose:** A locally run web app. You paste a GitHub repo URL **or give the path of a folder on your machine**, the backend analyses the repo, and the frontend shows a C4-style **Component diagram** of the *entire application* as a Mermaid graph. Past diagrams are kept in a history list so you can reopen them.
+
+### Changes from v0.13
+- **New: macOS desktop app and DMG (M14, §5.7).** A PyInstaller bundle that opens the app in a native window, installable into `/Applications` and distributable as a `.dmg`. No API or model change.
 
 ### Changes from v0.12
 - **Built: Imports view for Python, TypeScript and JavaScript, not only React (M12, §9.6); UI refresh (M13, §9.7).** The file graph already exists for every Python, TypeScript and JavaScript file; only the React filter hides it. Java, Kotlin, C and C++ have no parser yet and stay roadmap item 2. The UI refresh defines one small set of button/control styles and replaces the loose radios, tiny squares and grey chips. Open questions are numbered in each section.
@@ -265,6 +268,24 @@ Because you only analyse your own or trusted repos, heavy sandboxing is out of s
 9. **Symlinked folders.** Built as: shown and selectable, resolved when submitted.
 
 (7-9 were not answered by the user; the defaults above were chosen so M10 could be built.)
+
+### 5.7 Desktop app for macOS (M14, built)
+
+**Goal.** Open Diagramma like any app from `/Applications`, and hand a `.dmg` to another Mac, without installing Python, Node or `uv` there.
+
+**Shape.** `app/desktop.py` starts the same FastAPI app in-process on `127.0.0.1` (port 8787 if free, else any free port) and shows it in a native window (pywebview, WKWebView). Closing the window or quitting stops the server and the job workers. Nothing in the API, model or storage changes, so no tool version bump; history and cache stay in `~/.local/share/diagramma` and `~/.cache/diagramma`, shared with `run.sh`.
+
+**Build.** `./build-macos.sh [--install]` builds the frontend, an icon from `frontend/public/favicon.svg`, the app with PyInstaller (`backend/packaging/diagramma.spec`, dependencies `pyinstaller` and `pywebview` in the `package` group so normal installs are unaffected), signs it ad hoc, and writes `build/macos/Diagramma-<version>-<arch>.dmg` (app plus an `Applications` link). `--install` also copies the app into `/Applications`.
+
+**Limits.**
+- The app is **not notarized** (no Apple Developer account). On another Mac the first launch is blocked by Gatekeeper: right-click the app, choose Open, then Open (or `xattr -dr com.apple.quarantine /Applications/Diagramma.app`).
+- The build is for the architecture of the machine that built it (arm64 here); an Intel Mac needs a build made on an Intel Mac.
+- `git` is still needed on the machine for GitHub repos and `.gitignore` handling (macOS offers to install the Command Line Tools on first use). Local folders without git need nothing.
+
+**Open questions.**
+1. Notarization: needs a paid Apple Developer ID. Worth it only if the app goes beyond your own machines.
+2. A universal (arm64 + Intel) build: needs universal wheels for every dependency or two builds; skipped.
+3. Bundle `git` inside the app: skipped, the Command Line Tools prompt covers it.
 
 ---
 

@@ -153,6 +153,18 @@ Roadmap item 1, promoted after M10. **Built.**
 - [-] Depth is a joined segmented control, not a −/+ stepper (every level is one click)
 - [-] Code pane stays open by default; no icon library (default answers 3 and 4)
 
+## M14 — macOS app and DMG (SPEC §5.7)
+Requested after M13 (asked for as "M10", which was already taken). **Built.**
+- [x] SPEC §5.7 and open questions 1-3 (notarization, universal build, bundled git: all skipped by default)
+- [x] `app/desktop.py`: in-process uvicorn on loopback plus a pywebview window; free-port fallback; bundled frontend found through `sys._MEIPASS`; `multiprocessing.freeze_support()` for the spawned job workers
+- [x] Quitting (window close, Cmd+Q, Dock quit) terminates the job workers and manager (first attempt left orphans: the process exits before code after `webview.start()` runs, so cleanup is on the window `closed` event and children are stopped first)
+- [x] `backend/packaging/diagramma.spec` (PyInstaller; `tree_sitter_language_pack` and `app` collected whole) and `package` dependency group (`pyinstaller`, `pywebview`; `uv.lock` refreshed)
+- [x] `build-macos.sh [--install]`: frontend build, icon from `favicon.svg` (`qlmanage`, `sips`, `iconutil`), app, ad-hoc `codesign`, DMG with an `Applications` link; output in `build/` (ignored)
+- [x] Checked: packaged app serves the UI, analyses a local folder through the worker pool, quits with no leftover processes; installed copy passes `codesign -v`; DMG mounts with app and Applications link. App 49 MB, DMG 26 MB
+- [-] Notarization and Intel/universal build: not done (needs a paid Apple Developer ID / an Intel Mac)
+- [-] Not tested on a second Mac, nor the Gatekeeper first-launch flow
+- [-] No test files added (no pure logic to test; verified by running the packaged app)
+
 ## Cross-cutting
 - [x] Unified error shape `{ "error": { code, message } }`
 - [x] CORS limited to local frontend origin; bind `127.0.0.1`
@@ -194,6 +206,7 @@ Roadmap item 1, promoted after M10. **Built.**
 
 | Date | Note |
 |---|---|
+| 2026-11-30 | M14 built: macOS app and DMG (`app/desktop.py`, `build-macos.sh`, PyInstaller spec, SPEC §5.7). Requested as "M10", renumbered because M10 was taken. |
 | 2026-11-24 | M11 built: details panel (SPEC v0.12 §9.5), `GET /api/diagrams/{id}/nodes/{nodeId}`, `DetailsPanel`. Checked in Brave on this repo analysed as a local folder (all four tabs, cluster click, link navigation, drag guard). |
 | 2026-11-24 | M10 built: local folder input (`path`), fingerprint identity, `.gitignore` via `git ls-files`, `source` field (schema v4, tool 0.5.0), `GET /api/fs/dirs` folder browser, form mode switch, history label. 223 backend and 84 frontend tests pass; checked end to end against a running server on a temp git repo. |
 | 2026-11-24 | Docs: **M10 (local folder input) specified** in SPEC v0.11 (§5.6, API, safety, milestones, acceptance 15-19, risks); roadmap item 9 moved into the build. Open questions 1-6 answered by the user and folded into the spec (folder browser, `source` field, schema v4, `.gitignore`); questions 7-9 remain. No code changed. |
